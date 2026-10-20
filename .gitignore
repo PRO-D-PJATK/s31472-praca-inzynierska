@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Tools
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# PyCharm
+.idea/
+
+# Secrets (Lichess API token etc.)
+.env
+*.env
+secrets.*
+
+# Data - Lichess dumps and processed files are too big for git
+data/
+*.pgn
+*.pgn.zst
+*.zst
+*.parquet
+*.csv
+*.ndjson
+
+# Stockfish binaries
+stockfish/
+stockfish*
+!stockfish*.py
+
+# Trained models and experiment output
+models/
+*.pkl
+*.joblib
+*.pt
+*.pth
+runs/
+outputs/
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
