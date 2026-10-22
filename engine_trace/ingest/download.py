@@ -19,7 +19,7 @@ months = sorted({
     if f.startswith("data/year=")
 })
 latest = months[-1]
-print("Najnowszy miesiąc:", latest)
+print("Newest month:", latest)
 
 month_files = sorted(f for f in files if f.startswith(f"data/{latest}/"))
 tail = month_files[-N_FILES:]
@@ -27,10 +27,10 @@ tail = month_files[-N_FILES:]
 for i, remote in enumerate(tail, start=1):
     part = PARTS / Path(remote).name
     if part.exists():
-        print(f"[{i}/{len(tail)}] pomijam, już przetworzony: {part.name}")
+        print(f"[{i}/{len(tail)}] skipping processed file: {part.name}")
         continue
 
-    print(f"[{i}/{len(tail)}] pobieram {remote}")
+    print(f"[{i}/{len(tail)}] downloading {remote}")
     local = Path(hf_hub_download(REPO, remote, repo_type="dataset", local_dir=TMP))
 
     duckdb.sql(f"""
