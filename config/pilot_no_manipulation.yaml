@@ -1,0 +1,11 @@
+# Control variant of the pilot: pilot.yaml without accounts suspected of rating manipulation.
+
+base: pilot.yaml
+name: pilot_no_manipulation
+
+control:
+  exclude_manipulation: true
+
+evaluation:
+  compare:
+    - [lgbm_bk_tuned, lgbm_b_tuned]

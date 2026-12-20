@@ -1,0 +1,113 @@
+# Main experiment. Every change of a value here goes to CHANGELOG.md.
+# Machine specific values (Stockfish path, number of workers) go to config/local.yaml.
+
+name: main
+
+paths:
+  parts: data/raw/parts
+  players: data/processed/players.parquet
+  flags: data/raw/lichess_api/lichess_users_raw.jsonl
+  labels: data/labels/labels.csv
+  accounts: data/labels/main_accounts.csv
+  games: data/raw/main_games.parquet
+  processed: data/processed/main
+  runs: runs
+
+# Stage 1. download.py, players.py and flags.py still have these values in the code.
+download:
+  dataset: Lichess/standard-chess-games
+  month: year=2025/month=09
+  revision: null          # commit of the dataset on Hugging Face
+  n_files: 4              # last files of the month
+  event: Rated Blitz%
+
+players:
+  min_games: 6
+
+lichess_api:
+  url: https://lichess.org/api/users
+  batch_size: 300
+  wait_after_429_s: 600
+  pause_s: 2
+  timeout_s: 30
+
+duckdb:
+  memory_limit: 8GB
+
+# Accounts taken from data/labels/labels.csv (closed accounts are always dropped)
+sample:
+  min_games: 50
+  max_games: null
+  n_clean: null           # null = all clean accounts
+  n_clean_engine: null    # null = all clean accounts go to the engine
+  exclude: [data/labels/pilot_accounts.csv]
+  seed: 0
+
+games:
+  terminations: [Normal, Time forfeit]
+  min_full_moves: 20
+
+engine:
+  path: null              # set in config/local.yaml
+  expected_name: Stockfish 19
+  depth: 14
+  multipv: 2
+  hash_mb: 16
+  workers: 8
+
+features:
+  n_games: [5, 10, 20, 50]
+  order_seed: 0
+  skip_moves: 8
+  decided_cp: 500
+  loss_cap: 1000
+  hard_cp: 100
+  hard_skip_recaptures_checks: true
+  min_clock_s: 10
+  manip_opponent_share: 0.2
+  manip_score_gap: -0.25
+
+control:
+  exclude_manipulation: false
+
+models:
+  feature_sets:
+    B: [B1, B2, B3]
+    BK: [B1, B2, B3, K1, K2, K3, K4]
+  rule:
+    band_width: 100
+    min_clean: 5
+  lr_log: [B2]
+  lr_max_iter: 2000
+  lr_grid:
+    C: [0.01, 0.1, 1, 10, 100]
+  lgbm_fixed:
+    subsample: 0.8
+    subsample_freq: 1
+    n_jobs: 1
+    verbose: -1
+    deterministic: true
+    force_row_wise: true
+  lgbm_grid:
+    num_leaves: [7, 15, 31]
+    learning_rate: [0.03, 0.1]
+    n_estimators: [100, 300]
+    min_child_samples: [10, 30]
+  variants:
+    rule: {model: rule}
+    lr_tuned: {model: lr, features: B, tune: true}
+    lgbm_b_tuned: {model: lgbm, features: B, tune: true}
+    lgbm_bk_tuned: {model: lgbm, features: BK, tune: true}
+
+evaluation:
+  mode: holdout
+  seeds: [0, 1, 2, 3, 4]
+  test_flagged: 100
+  test_clean: 6150
+  k_inner: 5
+  prevalence: 0.016
+  n_boot: 1000
+  compare:
+    - [lgbm_bk_tuned, lgbm_b_tuned]
+    - [lgbm_bk_tuned, rule]
+    - [lgbm_bk_tuned, lr_tuned]

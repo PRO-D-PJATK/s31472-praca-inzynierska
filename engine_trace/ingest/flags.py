@@ -31,7 +31,7 @@ while True:
         timeout=30
     )
     if r.status_code == 429:
-        print("429 - czekam 10 min")
+        print("429 - Waiting 10 minutes")
         time.sleep(600)
         continue
     r.raise_for_status()
@@ -41,6 +41,6 @@ while True:
         for u in users:
             f.write(json.dumps(u) + "\n")
 
-    print(f"offset {offset}: zapisano {len(users)}")
+    print(f"offset {offset}: saved {len(users)}")
     offset += 300
     time.sleep(2)

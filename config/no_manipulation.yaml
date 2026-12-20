@@ -1,0 +1,7 @@
+# Control variant: main.yaml without accounts suspected of rating manipulation.
+
+base: main.yaml
+name: no_manipulation
+
+control:
+  exclude_manipulation: true

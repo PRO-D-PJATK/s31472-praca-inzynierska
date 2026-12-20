@@ -1,0 +1,8 @@
+# Copy to config/local.yaml (not in git) and set the values for your computer.
+
+engine:
+  path: C:/stockfish/stockfish-windows-x86-64-avx2.exe
+  workers: 8
+
+duckdb:
+  memory_limit: 8GB

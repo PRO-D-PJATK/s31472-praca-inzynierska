@@ -29,14 +29,21 @@ htmlcov/
 *.env
 secrets.*
 
+# Local paths (Stockfish), see config/local.example.yaml
+config/local.yaml
+
 # Data - Lichess dumps and processed files are too big for git
-data/
+# data/labels/ stays in git (flags with the fetch date)
+/data/raw/
+/data/processed/
 *.pgn
 *.pgn.zst
 *.zst
 *.parquet
 *.csv
 *.ndjson
+*.jsonl
+!/data/labels/*.csv
 
 # Stockfish binaries
 stockfish/
@@ -44,12 +51,12 @@ stockfish*
 !stockfish*.py
 
 # Trained models and experiment output
-models/
+/models/
 *.pkl
 *.joblib
 *.pt
 *.pth
-runs/
+/runs/
 outputs/
 logs/
 

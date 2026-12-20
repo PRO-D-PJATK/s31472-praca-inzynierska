@@ -1,0 +1,51 @@
+# Pilot (test phase): 10 games per account, depth 12, cross-validation with weights.
+# Differences from main.yaml are listed in CHANGELOG.md.
+
+base: main.yaml
+name: pilot
+
+paths:
+  accounts: data/labels/pilot_accounts.csv
+  games: data/raw/pilot_games.parquet
+  processed: data/processed/pilot
+
+sample:
+  min_games: 10
+  max_games: 49
+  n_clean: 700
+  n_clean_engine: 200
+  exclude: []
+
+games:
+  terminations: null      # no Termination column in the downloaded parts
+
+engine:
+  depth: 12
+
+features:
+  n_games: [10]
+  hard_skip_recaptures_checks: false
+
+models:
+  variants:
+    lr_default: {model: lr, features: B}
+    lgbm_b_default: {model: lgbm, features: B}
+    lgbm_bk_default: {model: lgbm, features: BK}
+    lr_bk_default: {model: lr, features: BK}
+
+evaluation:
+  mode: cv
+  k_outer: 5
+  compare:
+    - [lr_default, rule]
+    - [lr_tuned, rule]
+    - [lgbm_b_tuned, rule]
+    - [lgbm_b_tuned, lr_tuned]
+    - [lr_tuned, lr_default]
+    - [lgbm_b_tuned, lgbm_b_default]
+    - [lgbm_bk_tuned, lgbm_b_tuned]
+    - [lgbm_bk_tuned, rule]
+    - [lgbm_bk_tuned, lr_default]
+    - [lgbm_bk_tuned, lr_tuned]
+    - [lgbm_bk_tuned, lgbm_bk_default]
+    - [lr_bk_default, lr_default]
